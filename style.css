@@ -1,0 +1,58 @@
+*{
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+#input-bg{
+    margin: 20px;
+    width: 200px;
+    height: 30px;
+    border-radius: 10px;
+    border: 1px solid black;
+    position: relative;
+}
+
+
+#input-field{
+    height: 100%;
+    width: 100%;
+    cursor: text;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    overscroll-behavior-y: contain;
+    scroll-behavior: smooth;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+}
+
+#blinking-cursor{
+    width: 1px;
+    height: 1rem;
+    top:50%;
+    transform: translateY(-50%);
+    background-color: black;
+    display: none;
+    position: absolute;
+    animation: blink 1s infinite linear;
+    pointer-events: none;
+}
+
+@keyframes blink {
+    0%{
+        opacity: 1;
+    }
+
+    49%{
+        opacity: 1;
+    }
+
+    50%{
+        opacity: 0;
+    }
+    99%{
+        opacity: 0;
+    }
+}
