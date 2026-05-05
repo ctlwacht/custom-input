@@ -1,19 +1,47 @@
 const inputFieldBg = document.getElementById("input-bg");
 const inputField = document.getElementById("input-field");
-const blinkingCursor = document.getElementById("blinking-cursor");
+
+const cursor = {
+    target:null,
+    hide:function(){
+        this.target.style.display = "none";
+    },
+    show:function(){
+        this.target.style.display = "block";
+    },
+    stopanim:function(){
+        this.target.style.animationName="none";
+    },
+    playanim:function(){
+        this.stopanim();
+
+        requestAnimationFrame(()=>{
+            this.target.style.animationName="";
+        });
+    },
+    place:function(x){
+        this.target.style.left = `${x}px`;
+    }
+}
+cursor.target = document.getElementById("blinking-cursor");;
 
 const font = css(inputField,"font");
 
 const letters = new Map();
 
-canvas = document.createElement("canvas");
-ctx = canvas.getContext("2d");
+const canvas = document.createElement("canvas");
+const ctx = canvas.getContext("2d");
 ctx.font = font;
-
-console.log(font);
 
 let isFocused = false;
 let charIndex = 0;
+
+const range = document.createRange();
+range.setStart(inputField.firstChild, 0);
+range.setEnd(inputField.firstChild, 5);
+const selection = window.getSelection();
+selection.removeAllRanges();
+selection.addRange(range);
 
 document.addEventListener("DOMContentLoaded",()=>{
     addToDictOrSkipLetter(" ");
@@ -29,7 +57,7 @@ function addToDictOrSkipLetter(letter){
     }
 }
 
-function css( element, property ) {
+function css(element, property) {
     return window.getComputedStyle( element, null ).getPropertyValue( property );
 }
 
@@ -42,7 +70,6 @@ document.addEventListener("click", function (e) {
 inputField.addEventListener("mousedown",(e)=>{inputFieldFocus(e)});
 document.addEventListener("keydown", (e) => {
     if(isFocused){
-        // console.log(e.key);
         if(e.key === "Backspace"){
             if(charIndex > 0){
                 charIndex = charIndex > 0 ? charIndex - 1 : 0;
@@ -68,10 +95,16 @@ document.addEventListener("keydown", (e) => {
             if(charIndex > 0){
                 charIndex--;
             }
+            if(e.ctrlKey){
+                charIndex = 0;    
+            }
         }
         else if(e.key === "ArrowRight"){
             if(charIndex < inputField.innerText.length){
                 charIndex++;
+            }
+            if(e.ctrlKey){
+                charIndex = inputField.innerText.length;
             }
         }
         else{
@@ -86,14 +119,24 @@ document.addEventListener("keydown", (e) => {
                 console.log("added new letter on:" + charIndex);
             }
         }
-        blinkingCursor.style.animationName="none";
         placeCursor();
-
-        requestAnimationFrame(()=>{
-            blinkingCursor.style.animationName="";
-        });
+        cursor.playanim();
     }
 });
+
+inputField.addEventListener("dragover",(e)=>{
+    console.log("drag");
+    calcCharIndex(e.x - 20);
+    placeCursor();
+});
+inputField.addEventListener("dragenter",(e)=>{
+    cursor.show();
+    cursor.stopanim();
+});
+inputField.addEventListener("dragleave",(e)=>{
+    cursor.hide();
+});
+
 
 function key(k){
     if(k == " "){
@@ -106,14 +149,8 @@ function key(k){
 }
 
 function inputFieldFocus(e){
-    blinkingCursor.style.display = "block";
-    inputField.style.border = "";
-    blinkingCursor.style.animationName="none";
-
-    requestAnimationFrame(()=>{
-        blinkingCursor.style.animationName="";
-    });
-
+    cursor.show();
+    cursor.playanim();
     isFocused = true;
     calcCharIndex(e.x-20);
     placeCursor();
@@ -144,7 +181,6 @@ function placeCursor(){
         }
     }
     let textWidth = Math.min(parseInt(css(inputField,"width").slice(0,-2)), measuredTextWidth);
-    // inputField.scrollLeft = 0;
     if(measuredTextWidth > textWidth){
         inputField.scrollLeft += measuredTextWidth - textWidth;
     }
@@ -154,14 +190,12 @@ function placeCursor(){
         }
     }
     textWidth = Math.max(textWidth,0);
-    // console.warn("scroll: " + inputField.scrollLeft + " " + measuredTextWidth + " " + textWidth);
-    blinkingCursor.style.left = `${textWidth}px`;
+    cursor.place(textWidth);
     console.log("cursor placed to: " + textWidth + "\ncharId: " + charIndex + " " + inputField.innerText[charIndex]);
 }
 
 function inputFieldUnfocus(){
-    blinkingCursor.style.display = "none";
-    inputField.style.border = "none";
+    cursor.hide();
     isFocused = false;
     console.log("unfocused");
 }

@@ -18,14 +18,15 @@
     height: 100%;
     width: 100%;
     cursor: text;
-    overflow-x: hidden;
+    overflow-x:scroll;
     scrollbar-width: none;
     overscroll-behavior-y: contain;
-    scroll-behavior: smooth;
+    scroll-behavior:auto;
     position: absolute;
     inset: 0;
     display: flex;
     align-items: center;
+    user-select: text;
 }
 
 #blinking-cursor{
